@@ -136,17 +136,6 @@
       29% { opacity: .85; }
       100% { opacity: .16; transform: rotate(17deg) scale(1.08); }
     }
-    .moon-inscription {
-      position: absolute;
-      z-index: 1;
-      bottom: 2.75%;
-      left: 9%;
-      margin: 0;
-      color: rgba(15, 32, 48, .64);
-      font: 600 clamp(.875rem, 3.6vw, 1rem)/1.2 var(--serif);
-      letter-spacing: .12em;
-      pointer-events: none;
-    }
     .hotspot {
       position: absolute;
       z-index: 2;
@@ -270,7 +259,6 @@
         <div class="light star-light"><span class="star-rays"></span></div>
       </div>
       <canvas class="snow" id="snow" aria-hidden="true" hidden></canvas>
-      <p class="moon-inscription">满月居于夜空。</p>
       <button class="hotspot tree" id="tree" type="button" aria-label="圣诞树灯光" aria-pressed="false"></button>
       <button class="hotspot gift gift-one" type="button" aria-label="拆开左边的礼物"><span aria-hidden="true">✦</span></button>
       <button class="hotspot gift gift-two" type="button" aria-label="拆开中间的礼物"><span aria-hidden="true">✦</span></button>
