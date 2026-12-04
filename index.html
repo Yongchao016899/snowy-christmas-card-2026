@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071322">
+  <meta name="description" content="点亮圣诞树，拆开雪夜里的圣诞祝福。">
+  <meta property="og:title" content="送你一棵圣诞树">
+  <meta property="og:description" content="点亮圣诞树，拆开雪夜里的圣诞祝福。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yongchao016899.github.io/snowy-christmas-card-2026/">
+  <meta property="og:image" content="https://yongchao016899.github.io/snowy-christmas-card-2026/moonlit-christmas-tree.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1536">
+  <title>送你一棵圣诞树</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f9efda;
+      --muted: #d6c9b4;
+      --gold: #fbd992;
+      --vermilion: #9c3229;
+      --edge: rgba(240, 208, 147, .25);
+      --serif: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: radial-gradient(ellipse at 50% 23%, #253751 0%, #111e30 44%, #071322 79%);
+    }
+    button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #fff1ba; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .card {
+      width: min(100%, 28rem);
+      padding: 1rem 1rem 1.1rem;
+      padding-bottom: max(1.1rem, env(safe-area-inset-bottom));
+    }
+    .scene {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid var(--edge);
+      border-radius: 1.15rem;
+      background: #0c1c30;
+      box-shadow: 0 1.3rem 3.8rem #0007, 0 0 0 .26rem #ffdf9a0b;
+    }
+    .art {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .glow, .snow { position: absolute; inset: 0; pointer-events: none; }
+    .snow { width: 100%; height: 100%; }
+    .glow { mix-blend-mode: screen; }
+    .light {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity .64s ease-out var(--off-delay, 0ms);
+    }
+    .is-lit .light {
+      opacity: 1;
+      transition: opacity .38s ease-out var(--on-delay);
+    }
+    .light::before,
+    .light::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+    }
+    .light::before {
+      inset: -350%;
+      background: radial-gradient(circle, #ffd074b5 0%, #f4ab4570 23%, #ed991822 48%, transparent 72%);
+    }
+    .light::after {
+      inset: 0;
+      background: #fff4cd;
+      box-shadow: 0 0 .22rem #fff0aa, 0 0 .45rem #f4ab54;
+    }
+    .is-lit .light:not(.star-light)::before {
+      animation: twinkle var(--pulse-duration) ease-in-out var(--pulse-delay) infinite;
+    }
+    .star-light {
+      --size: 11.7%;
+      --x: 50%;
+      --y: 20.48%;
+      --on-delay: 1.45s;
+    }
+    .star-light::before {
+      inset: -95%;
+      background: radial-gradient(circle, #ffd287c9 0%, #f5ae5a80 24%, #e895232c 47%, transparent 70%);
+    }
+    .star-light::after {
+      inset: 0;
+      background: conic-gradient(from 31deg, #ffe9a7, #d89a4a, #fff4c7, #e9ae54, #fff0aa, #ffe9a7);
+      border-radius: 0;
+      clip-path: polygon(50% 1%, 62% 35%, 99% 37%, 70% 60%, 80% 95%, 50% 75%, 20% 95%, 30% 60%, 1% 37%, 38% 35%);
+      box-shadow: none;
+      opacity: .72;
+    }
+    .star-rays {
+      position: absolute;
+      inset: -48%;
+      background:
+        linear-gradient(transparent, #fff0c498 27%, #fff6ddd9 50%, #fff0c498 73%, transparent) center / 1px 100% no-repeat,
+        linear-gradient(90deg, transparent, #fff0c46b 25%, #fff6ddc9 50%, #fff0c46b 75%, transparent) center / 100% 1px no-repeat;
+      transform: rotate(17deg) scale(.35);
+      opacity: 0;
+    }
+    .is-lit .star-rays { animation: star-flare 1.25s ease-out 1.43s both; }
+    .snow-reflection {
+      position: absolute;
+      inset: 72% 12% 4%;
+      background: radial-gradient(ellipse, #efae4930, transparent 69%);
+      opacity: 0;
+      transition: opacity .85s ease;
+    }
+    .is-lit .snow-reflection { opacity: 1; }
+    @keyframes twinkle {
+      0%, 100% { opacity: .82; }
+      46% { opacity: .4; }
+      67% { opacity: 1; }
+    }
+    @keyframes star-flare {
+      0% { opacity: 0; transform: rotate(17deg) scale(.35); }
+      29% { opacity: .85; }
+      100% { opacity: .16; transform: rotate(17deg) scale(1.08); }
+    }
+    .moon-inscription {
+      position: absolute;
+      z-index: 1;
+      bottom: 2.75%;
+      left: 9%;
+      margin: 0;
+      color: rgba(15, 32, 48, .64);
+      font: 600 clamp(.875rem, 3.6vw, 1rem)/1.2 var(--serif);
+      letter-spacing: .12em;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      z-index: 2;
+      padding: 0;
+      border: 0;
+      border-radius: .65rem;
+      background: transparent;
+      color: #fff0ba;
+      touch-action: manipulation;
+    }
+    .tree { inset: 16% 12% 24%; }
+    .gift {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      border-radius: 0.7rem;
+    }
+    .gift-one { left: 19%; top: 77%; width: 24%; height: 12%; }
+    .gift-two { left: 43%; top: 83%; width: 14%; height: 10%; }
+    .gift-three { left: 60%; top: 79%; width: 20%; height: 11%; }
+    .gift span {
+      position: absolute;
+      top: 63%;
+      left: 51%;
+      translate: -50% -50%;
+      display: grid;
+      width: 1.5rem;
+      height: 1.5rem;
+      place-items: center;
+      border: 1px solid #fff2be9c;
+      border-radius: 50%;
+      background: #322018c9;
+      color: #ffe9a8;
+      box-shadow: 0 0 .75rem #e7a94d90;
+      transition: transform .2s ease;
+    }
+    .gift:hover span, .gift:focus-visible span { transform: scale(1.14); }
+    .gift.is-open span { background: #675137; }
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .6rem;
+      margin-top: .9rem;
+    }
+    .control {
+      min-height: 3rem;
+      border: 1px solid var(--edge);
+      border-radius: .7rem;
+      background: #142438;
+      color: var(--ink);
+      padding: .55rem .9rem;
+      font-size: 1rem;
+    }
+    .control:hover { background: #233953; }
+    .primary {
+      border-color: #e4b47d80;
+      background: linear-gradient(105deg, var(--vermilion), #842b29);
+      color: #fff4df;
+      font-weight: 700;
+      box-shadow: 0 .2rem .95rem #0004;
+    }
+    .primary:hover { background: #ad3d32; }
+    .hint {
+      margin: .72rem 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+    .veil {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      padding: 1rem;
+      background: #07111bd9;
+    }
+    .wish {
+      width: min(100%, 24rem);
+      padding: 1.6rem 1.25rem 1.25rem;
+      border: 1px solid #f3ce8477;
+      border-radius: 1.05rem;
+      text-align: center;
+      background: radial-gradient(ellipse at top, #354052 0%, #162336 67%);
+      box-shadow: 0 1.2rem 4rem #0009;
+    }
+    .wish-star { color: var(--gold); font-size: 2rem; line-height: 1; }
+    .wish h2 { margin: .65rem 0 .55rem; font-family: var(--serif); font-size: 1.4rem; }
+    .wish p { margin: 0 0 1.2rem; line-height: 1.75; }
+    .wish .control { width: 100%; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    @media (min-width: 40rem) and (min-height: 35rem) {
+      .card { width: clamp(20rem, calc((100vh - 8.4rem) * .6667 + 2rem), 29rem); }
+    }
+    @media (max-width: 23rem) {
+      .card { padding-inline: .75rem; }
+      .control { padding-inline: .65rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .light, .is-lit .light, .snow-reflection, .gift span { transition: none; }
+      .is-lit .light:not(.star-light)::before, .is-lit .star-rays { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <h1 class="sr-only">送你一棵圣诞树</h1>
+    <div class="scene" id="scene">
+      <img class="art" src="./christmas-tree-in-moonlight.jpg" width="1024" height="1536" alt="圣诞快乐。满月、雪梅和远山之间，圣诞树顶着金星，树下摆着三份礼物。" fetchpriority="high">
+      <div class="glow" id="glow" aria-hidden="true">
+        <div class="snow-reflection"></div>
+        <div class="light star-light"><span class="star-rays"></span></div>
+      </div>
+      <canvas class="snow" id="snow" aria-hidden="true" hidden></canvas>
+      <p class="moon-inscription">满月居于夜空。</p>
+      <button class="hotspot tree" id="tree" type="button" aria-label="圣诞树灯光" aria-pressed="false"></button>
+      <button class="hotspot gift gift-one" type="button" aria-label="拆开左边的礼物"><span aria-hidden="true">✦</span></button>
+      <button class="hotspot gift gift-two" type="button" aria-label="拆开中间的礼物"><span aria-hidden="true">✦</span></button>
+      <button class="hotspot gift gift-three" type="button" aria-label="拆开右边的礼物"><span aria-hidden="true">✦</span></button>
+    </div>
+    <div class="controls">
+      <button class="control primary" type="button" id="lights">点亮圣诞树</button>
+      <button class="control" type="button" id="snow-toggle">暂停飘雪</button>
+    </div>
+    <p class="hint">点一点树下的礼物，拆开圣诞祝福</p>
+    <p class="sr-only" id="status" aria-live="polite"></p>
+    <noscript><p class="hint">开启 JavaScript 后即可点亮圣诞树和拆礼物。</p></noscript>
+  </main>
+
+  <div class="veil" id="veil" hidden>
+    <section class="wish" role="dialog" aria-modal="true" aria-labelledby="wish-title" aria-describedby="wish-text">
+      <div class="wish-star" aria-hidden="true">✦</div>
+      <h2 id="wish-title"></h2>
+      <p id="wish-text"></p>
+      <button class="control primary" type="button" id="close-wish">收下祝福</button>
+    </section>
+  </div>
+
+  <script>
+    const card = document.getElementById('card');
+    const scene = document.getElementById('scene');
+    const tree = document.getElementById('tree');
+    const lights = document.getElementById('lights');
+    const snow = document.getElementById('snow');
+    const snowToggle = document.getElementById('snow-toggle');
+    const status = document.getElementById('status');
+    const glow = document.getElementById('glow');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const garlands = [
+      [[41.7, 78.4], [48.5, 77.5], [53.8, 75.7], [61.4, 76.3], [66.8, 75.8], [69.1, 74.7], [73, 73.2], [74.9, 71.9]],
+      [[24.2, 65.5], [28, 66.8], [32, 66.9], [35.4, 65.3], [39.4, 67.8], [45, 68.7], [50, 68.6], [55.5, 67.3], [60, 65.9], [65.7, 64.1], [72.7, 61.1]],
+      [[27.8, 57.8], [29.5, 53.7], [33.6, 56.9], [41.3, 58.3], [46.3, 57.2], [53.3, 54.6], [57.5, 51.9], [58.9, 53], [63.7, 52], [67.8, 49.4]],
+      [[35.3, 42.2], [39.1, 43.6], [41.9, 46.1], [47.1, 46.2], [51.7, 45.7], [55.7, 44.6], [63.8, 44.4]],
+      [[42.9, 33.7], [46.9, 36], [51.6, 38], [56.4, 39.3], [60.4, 40], [63.9, 39.1]],
+      [[46.9, 27.8], [51, 30.1], [55.4, 28.5]]
+    ];
+
+    garlands.forEach((strand, level) => {
+      strand.forEach(([x, y], index) => {
+        const light = document.createElement('i');
+        const position = level % 2 ? strand.length - 1 - index : index;
+        light.className = 'light';
+        light.style.setProperty('--x', x + '%');
+        light.style.setProperty('--y', y + '%');
+        light.style.setProperty('--size', (0.76 + (index % 4) * 0.14) + '%');
+        light.style.setProperty('--on-delay', (level * 217 + position * 24) + 'ms');
+        light.style.setProperty('--off-delay', ((garlands.length - 1 - level) * 76) + 'ms');
+        light.style.setProperty('--pulse-duration', (2.3 + (index * 0.49 + level * 0.31) % 2.6) + 's');
+        light.style.setProperty('--pulse-delay', -(index * 0.61 + level * 0.27) + 's');
+        glow.append(light);
+      });
+    });
+
+    const snowContext = snow.getContext('2d');
+    const snowflakes = [];
+    let snowWidth = 0;
+    let snowHeight = 0;
+    let snowFrame = 0;
+    let lastFrameTime = 0;
+    let snowTime = 0;
+
+    function makeSnowflake(fillScene) {
+      const depth = Math.random() ** 1.65;
+      return {
+        x: Math.random() * (snowWidth + 40) - 20,
+        y: fillScene ? Math.random() * snowHeight : -8 - Math.random() * 26,
+        depth,
+        radius: 0.8 + depth * 3.4 + Math.random() * 0.45,
+        fall: 16 + depth * 34 + Math.random() * 18,
+        drift: (Math.random() - 0.52) * (20 + depth * 25),
+        phase: Math.random() * Math.PI * 2,
+        turn: 0.6 + Math.random() * 1.75,
+        opacity: 0.22 + depth * 0.45 + Math.random() * 0.15,
+        shape: 0.6 + Math.random() * 0.4
+      };
+    }
+
+    function sizeSnow() {
+      if (snow.hidden) return;
+      const width = scene.clientWidth;
+      const height = scene.clientHeight;
+      if (!width || !height || (width === snowWidth && height === snowHeight)) return;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      snow.width = Math.round(width * pixelRatio);
+      snow.height = Math.round(height * pixelRatio);
+      snowContext.setTransform(snow.width / width, 0, 0, snow.height / height, 0, 0);
+      for (const flake of snowflakes) {
+        flake.x *= width / snowWidth;
+        flake.y *= height / snowHeight;
+      }
+      snowWidth = width;
+      snowHeight = height;
+      const count = Math.round(Math.min(98, Math.max(64, width * height / 2500)));
+      snowflakes.splice(count);
+      while (snowflakes.length < count) snowflakes.push(makeSnowflake(true));
+    }
+
+    function drawSnow(now) {
+      const step = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.045) : 0;
+      lastFrameTime = now;
+      snowTime += step;
+      snowContext.clearRect(0, 0, snowWidth, snowHeight);
+      const breeze = Math.sin(snowTime * 0.64) * 13 + Math.sin(snowTime * 1.39 + 2) * 6;
+
+      snowflakes.forEach((flake, index) => {
+        const flutter = Math.sin(snowTime * flake.turn + flake.phase);
+        const gust = Math.sin(snowTime * 0.86 + flake.y * 0.013 + flake.phase * 0.3);
+        flake.x += (flake.drift + breeze * (0.5 + flake.depth) + flutter * 13 + gust * 8) * step;
+        flake.y += (flake.fall + flutter * 6) * step;
+        if (flake.y > snowHeight + 8) {
+          snowflakes[index] = makeSnowflake(false);
+          return;
+        }
+        if (flake.x < -24) flake.x = snowWidth + 23;
+        if (flake.x > snowWidth + 24) flake.x = -23;
+        snowContext.globalAlpha = flake.opacity * (0.92 + flutter * 0.08);
+        snowContext.fillStyle = flake.depth > 0.58 ? '#fffaf4' : '#edf6ff';
+        snowContext.beginPath();
+        snowContext.ellipse(flake.x, flake.y, flake.radius, flake.radius * flake.shape, flake.phase + flutter * 0.5, 0, Math.PI * 2);
+        snowContext.fill();
+      });
+      snowFrame = requestAnimationFrame(drawSnow);
+    }
+
+    function updateSnowAnimation() {
+      cancelAnimationFrame(snowFrame);
+      lastFrameTime = 0;
+      if (!snow.hidden && !document.hidden) {
+        sizeSnow();
+        snowFrame = requestAnimationFrame(drawSnow);
+      }
+    }
+
+    function toggleLights() {
+      const lit = scene.classList.toggle('is-lit');
+      tree.setAttribute('aria-pressed', String(lit));
+      lights.textContent = lit ? '熄灭树灯' : '点亮圣诞树';
+      status.textContent = lit ? '圣诞树亮起来了' : '树灯已熄灭';
+    }
+
+    function setSnow(enabled) {
+      snow.hidden = !enabled;
+      snowToggle.textContent = enabled ? '暂停飘雪' : '开始飘雪';
+      updateSnowAnimation();
+    }
+
+    tree.addEventListener('click', toggleLights);
+    lights.addEventListener('click', toggleLights);
+    snowToggle.addEventListener('click', () => {
+      setSnow(snow.hidden);
+    });
+    if (snowContext) {
+      if (window.ResizeObserver) new ResizeObserver(sizeSnow).observe(scene);
+      else window.addEventListener('resize', sizeSnow);
+      document.addEventListener('visibilitychange', updateSnowAnimation);
+      setSnow(!motion.matches);
+    } else {
+      snowToggle.hidden = true;
+    }
+    if (motion.addEventListener) {
+      motion.addEventListener('change', event => {
+        if (snowContext) setSnow(!event.matches);
+      });
+    } else if (motion.addListener) {
+      motion.addListener(event => {
+        if (snowContext) setSnow(!event.matches);
+      });
+    }
+
+    const wishes = [
+      ['愿你今晚好眠', '愿你有一顿热乎乎的晚饭，也有一个可以安心睡去的冬夜。'],
+      ['愿你常有惊喜', '愿你在平常的日子里，收到好消息，也遇见刚刚好的好运。'],
+      ['愿你所爱常在', '愿惦记的人平安，想见的人很快就能见到。圣诞快乐！']
+    ];
+    const veil = document.getElementById('veil');
+    const closeWish = document.getElementById('close-wish');
+    const wishTitle = document.getElementById('wish-title');
+    const wishText = document.getElementById('wish-text');
+    let activeGift;
+
+    document.querySelectorAll('.gift').forEach((gift, index) => {
+      gift.addEventListener('click', () => {
+        activeGift = gift;
+        gift.classList.add('is-open');
+        wishTitle.textContent = wishes[index][0];
+        wishText.textContent = wishes[index][1];
+        veil.hidden = false;
+        closeWish.focus();
+        card.inert = true;
+      });
+    });
+
+    function dismissWish() {
+      veil.hidden = true;
+      card.inert = false;
+      activeGift.focus();
+    }
+
+    closeWish.addEventListener('click', dismissWish);
+    veil.addEventListener('click', event => {
+      if (event.target === veil) dismissWish();
+    });
+    document.addEventListener('keydown', event => {
+      if (veil.hidden) return;
+      if (event.key === 'Escape') dismissWish();
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        closeWish.focus();
+      }
+    });
+  </script>
+</body>
+</html>
